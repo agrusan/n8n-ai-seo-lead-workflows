@@ -1,0 +1,165 @@
+{
+  "name": "5. Crypto Wallet Validator & Payment QR Generator",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "t5",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        180,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "w1",
+              "name": "address",
+              "value": "0x742d35Cc6634C0532925a3b844Bc454e4438f44e",
+              "type": "string"
+            },
+            {
+              "id": "w2",
+              "name": "rapidapi_key",
+              "value": "YOUR_RAPIDAPI_KEY",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "s5",
+      "name": "Payment Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://crypto-address-validator-hash-jwt-toolkit.p.rapidapi.com/rapidapi/crypto-toolkit.php",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "action",
+              "value": "validate-address"
+            },
+            {
+              "name": "address",
+              "value": "={{ $json.address }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-RapidAPI-Key",
+              "value": "={{ $json.rapidapi_key }}"
+            },
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "crypto-address-validator-hash-jwt-toolkit.p.rapidapi.com"
+            }
+          ]
+        }
+      },
+      "id": "h8",
+      "name": "Validate Crypto Address",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://pro-qr-code-generator-url-crypto-telegram-wifi.p.rapidapi.com/rapidapi/qr-generator.php",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "type",
+              "value": "crypto"
+            },
+            {
+              "name": "data",
+              "value": "={{ $('Payment Input').item.json.address }}"
+            },
+            {
+              "name": "format",
+              "value": "json"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-RapidAPI-Key",
+              "value": "={{ $('Payment Input').item.json.rapidapi_key }}"
+            },
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "pro-qr-code-generator-url-crypto-telegram-wifi.p.rapidapi.com"
+            }
+          ]
+        }
+      },
+      "id": "h9",
+      "name": "Generate Payment QR",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Payment Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Payment Input": {
+      "main": [
+        [
+          {
+            "node": "Validate Crypto Address",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Crypto Address": {
+      "main": [
+        [
+          {
+            "node": "Generate Payment QR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
