@@ -1,0 +1,156 @@
+{
+  "name": "3. RAG Webpage Ingestion: URL to Markdown + Chunking",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "t3",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        180,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "u1",
+              "name": "url",
+              "value": "https://aidet.pro/apis/",
+              "type": "string"
+            },
+            {
+              "id": "u2",
+              "name": "rapidapi_key",
+              "value": "YOUR_RAPIDAPI_KEY",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "s3",
+      "name": "Target Page",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://webpage-to-clean-markdown-llm-reader.p.rapidapi.com/rapidapi/llm-reader/to-markdown.php",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $json.url }}"
+            },
+            {
+              "name": "max_chars",
+              "value": "25000"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-RapidAPI-Key",
+              "value": "={{ $json.rapidapi_key }}"
+            },
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "webpage-to-clean-markdown-llm-reader.p.rapidapi.com"
+            }
+          ]
+        }
+      },
+      "id": "h5",
+      "name": "Fetch Clean Markdown",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://webpage-to-clean-markdown-llm-reader.p.rapidapi.com/rapidapi/llm-reader/chunk-text.php",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-RapidAPI-Key",
+              "value": "={{ $('Target Page').item.json.rapidapi_key }}"
+            },
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "webpage-to-clean-markdown-llm-reader.p.rapidapi.com"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.markdown || '', chunk_chars: 1500, overlap: 150 }) }}"
+      },
+      "id": "h6",
+      "name": "Split Into RAG Chunks",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        900,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Target Page",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Target Page": {
+      "main": [
+        [
+          {
+            "node": "Fetch Clean Markdown",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Clean Markdown": {
+      "main": [
+        [
+          {
+            "node": "Split Into RAG Chunks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
