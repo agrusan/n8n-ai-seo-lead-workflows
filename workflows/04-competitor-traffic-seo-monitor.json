@@ -1,0 +1,115 @@
+{
+  "name": "4. Weekly Competitor CrUX Traffic & SEO Monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "sch1",
+      "name": "Weekly Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        180,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d1",
+              "name": "rapidapi_key",
+              "value": "YOUR_RAPIDAPI_KEY",
+              "type": "string"
+            },
+            {
+              "id": "d2",
+              "name": "competitors_csv",
+              "value": "notion.so,linear.app,vercel.com",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "s4",
+      "name": "Competitor List",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://website-traffic-crux-rank-estimator.p.rapidapi.com/rapidapi/traffic/bulk.php",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-RapidAPI-Key",
+              "value": "={{ $json.rapidapi_key }}"
+            },
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "website-traffic-crux-rank-estimator.p.rapidapi.com"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domains: $json.competitors_csv.split(',') }) }}"
+      },
+      "id": "h7",
+      "name": "Bulk CrUX Traffic Check",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Weekly Schedule": {
+      "main": [
+        [
+          {
+            "node": "Competitor List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Competitor List": {
+      "main": [
+        [
+          {
+            "node": "Bulk CrUX Traffic Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
