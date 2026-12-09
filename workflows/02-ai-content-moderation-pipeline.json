@@ -1,0 +1,216 @@
+{
+  "name": "2. AI Content Moderation Pipeline (Text Detector + Router)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "t2",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        180,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c1",
+              "name": "text",
+              "value": "Artificial intelligence has rapidly transformed modern software development and automated workflows.",
+              "type": "string"
+            },
+            {
+              "id": "c2",
+              "name": "language",
+              "value": "en",
+              "type": "string"
+            },
+            {
+              "id": "c3",
+              "name": "rapidapi_key",
+              "value": "YOUR_RAPIDAPI_KEY",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "s2",
+      "name": "Submission Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ai-content-image-audio-detector.p.rapidapi.com/api.php",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-RapidAPI-Key",
+              "value": "={{ $json.rapidapi_key }}"
+            },
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "ai-content-image-audio-detector.p.rapidapi.com"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text, language: $json.language }) }}"
+      },
+      "id": "h4",
+      "name": "Detect AI Probability",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        640,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "id": "cond1",
+              "leftValue": "={{ $json.ai_probability ?? $json.score ?? 0 }}",
+              "rightValue": 70,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "if1",
+      "name": "Is Likely AI Generated?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        880,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r1",
+              "name": "moderation_status",
+              "value": "FLAG_FOR_REVIEW",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "out1",
+      "name": "Flag Content",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1120,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "r2",
+              "name": "moderation_status",
+              "value": "APPROVED_HUMAN",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "out2",
+      "name": "Approve Content",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1120,
+        400
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Submission Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Submission Input": {
+      "main": [
+        [
+          {
+            "node": "Detect AI Probability",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Detect AI Probability": {
+      "main": [
+        [
+          {
+            "node": "Is Likely AI Generated?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Likely AI Generated?": {
+      "main": [
+        [
+          {
+            "node": "Flag Content",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Approve Content",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
