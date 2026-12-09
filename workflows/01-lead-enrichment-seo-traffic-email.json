@@ -1,0 +1,199 @@
+{
+  "name": "1. Lead Enrichment: SEO + CrUX Traffic + Email Deliverability",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "t1",
+      "name": "When clicking Execute workflow",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        180,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "domain",
+              "value": "notion.so",
+              "type": "string"
+            },
+            {
+              "id": "a2",
+              "name": "url",
+              "value": "https://notion.so",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "email",
+              "value": "team@notion.so",
+              "type": "string"
+            },
+            {
+              "id": "a4",
+              "name": "rapidapi_key",
+              "value": "YOUR_RAPIDAPI_KEY",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "id": "s1",
+      "name": "Lead Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://website-seo-meta-schema-extractor.p.rapidapi.com/rapidapi/seo-extractor.php",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "url",
+              "value": "={{ $json.url }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-RapidAPI-Key",
+              "value": "={{ $json.rapidapi_key }}"
+            },
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "website-seo-meta-schema-extractor.p.rapidapi.com"
+            }
+          ]
+        }
+      },
+      "id": "h1",
+      "name": "Extract Website SEO",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://website-traffic-crux-rank-estimator.p.rapidapi.com/rapidapi/traffic/estimate.php",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "domain",
+              "value": "={{ $('Lead Input').item.json.domain }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-RapidAPI-Key",
+              "value": "={{ $('Lead Input').item.json.rapidapi_key }}"
+            },
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "website-traffic-crux-rank-estimator.p.rapidapi.com"
+            }
+          ]
+        }
+      },
+      "id": "h2",
+      "name": "Estimate CrUX Traffic",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://email-domain-deliverability-validator1.p.rapidapi.com/rapidapi/email-validator.php",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "email",
+              "value": "={{ $('Lead Input').item.json.email }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-RapidAPI-Key",
+              "value": "={{ $('Lead Input').item.json.rapidapi_key }}"
+            },
+            {
+              "name": "X-RapidAPI-Host",
+              "value": "email-domain-deliverability-validator1.p.rapidapi.com"
+            }
+          ]
+        }
+      },
+      "id": "h3",
+      "name": "Verify Lead Email",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        440
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking Execute workflow": {
+      "main": [
+        [
+          {
+            "node": "Lead Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead Input": {
+      "main": [
+        [
+          {
+            "node": "Extract Website SEO",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Estimate CrUX Traffic",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Verify Lead Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
